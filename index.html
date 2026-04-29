@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Call to Alignment - Ekemini Phenson Etukudo</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;1,700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .font-serif {
+            font-family: 'Playfair Display', serif;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(-2deg); }
+            50% { transform: translateY(-10px) rotate(0deg); }
+        }
+
+        .animate-float {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #fff7ed;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ea580c;
+            border-radius: 10px;
+        }
+
+        /* Fade in animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.8s ease-out;
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Modal styles */
+        .modal-overlay {
+            background-color: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-orange-50 text-slate-900 overflow-x-hidden">
+
+    <!-- Purchase Modal -->
+    <div id="purchase-modal" class="fixed inset-0 z-[100] flex items-center justify-center hidden p-6">
+        <div class="absolute inset-0 modal-overlay" id="modal-backdrop"></div>
+        <div class="bg-white rounded-[2.5rem] p-8 md:p-12 max-w-lg w-full relative z-10 shadow-2xl transform transition-all">
+            <button id="close-modal" class="absolute top-6 right-6 text-slate-400 hover:text-slate-600 transition-colors">
+                <i data-lucide="x" size="24"></i>
+            </button>
+            <div class="text-center mb-10">
+                <h3 class="text-3xl font-black text-slate-900 mb-2" data-t="modalTitle">Choose Your Copy</h3>
+                <p class="text-slate-500" data-t="modalSub">Select the format that best fits your journey.</p>
+            </div>
+            <div class="grid grid-cols-1 gap-4">
+                <button class="flex items-center justify-between p-6 rounded-2xl border-2 border-slate-100 hover:border-orange-500 hover:bg-orange-50 transition-all group text-left">
+                    <div>
+                        <span class="block font-black text-xl text-slate-900" data-t="pdfTitle">PDF Digital Copy</span>
+                        <span class="text-slate-500 text-sm italic" data-t="pdfDesc">Instant download, read anywhere</span>
+                    </div>
+                    <i data-lucide="file-text" class="text-slate-300 group-hover:text-orange-600"></i>
+                </button>
+                <button class="flex items-center justify-between p-6 rounded-2xl border-2 border-slate-100 hover:border-orange-500 hover:bg-orange-50 transition-all group text-left">
+                    <div>
+                        <span class="block font-black text-xl text-slate-900" data-t="hardTitle">Hardcopy Book</span>
+                        <span class="text-slate-500 text-sm italic" data-t="hardDesc">Beautifully printed, worldwide shipping</span>
+                    </div>
+                    <i data-lucide="book" class="text-slate-300 group-hover:text-orange-600"></i>
+                </button>
+            </div>
+            <p class="mt-8 text-center text-xs text-slate-400 uppercase tracking-widest font-bold" data-t="secureTxt">Secure Checkout Powered by Stripe</p>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav id="navbar" class="fixed w-full z-50 transition-all duration-500 bg-transparent py-5">
+        <div class="container mx-auto px-6 flex justify-between items-center">
+            <div class="text-2xl font-bold tracking-tighter flex items-center gap-2">
+                <span class="bg-orange-600 text-white w-8 h-8 flex items-center justify-center rounded-lg shadow-inner">A</span>
+                <span id="nav-logo-text" class="text-white transition-colors duration-300" data-t="logoText">ALIGNMENT</span>
+            </div>
+            
+            <!-- Desktop Nav -->
+            <div class="hidden md:flex items-center gap-8 font-medium">
+                <a href="#about" class="nav-link text-white/90 hover:text-orange-500 transition-colors" data-t="navBook">The Book</a>
+                <a href="#excerpt" class="nav-link text-white/90 hover:text-orange-500 transition-colors" data-t="navExcerpt">Excerpt</a>
+                <a href="#author" class="nav-link text-white/90 hover:text-orange-500 transition-colors" data-t="navAuthor">The Author</a>
+                
+                <!-- Language Switcher -->
+                <button id="lang-switch" class="text-xs font-bold border-2 border-orange-500/30 px-3 py-1 rounded-full text-white hover:bg-orange-500 transition-all">
+                    FR
+                </button>
+
+                <button class="buy-btn bg-orange-600 hover:bg-orange-700 text-white px-6 py-2.5 rounded-full transition-all transform hover:scale-105 shadow-lg active:scale-95" data-t="navBuy">
+                    Buy Now
+                </button>
+            </div>
+
+            <!-- Mobile Menu Toggle -->
+            <div class="flex items-center gap-4 md:hidden">
+                <button id="lang-switch-mobile" class="text-xs font-bold border border-white/30 px-2 py-1 rounded text-white">FR</button>
+                <button id="menu-toggle" class="text-white transition-colors duration-300">
+                    <i data-lucide="menu" id="menu-icon"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Overlay -->
+        <div id="mobile-menu" class="hidden fixed inset-0 bg-white z-[60] flex flex-col p-8">
+            <div class="flex justify-between items-center mb-12">
+                <div class="text-2xl font-bold tracking-tighter flex items-center gap-2">
+                    <span class="bg-orange-600 text-white w-8 h-8 flex items-center justify-center rounded-lg shadow-inner">A</span>
+                    <span class="text-slate-900" data-t="logoText">ALIGNMENT</span>
+                </div>
+                <button id="menu-close" class="text-slate-900">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="space-y-6">
+                <a href="#about" class="mobile-nav-link block text-2xl font-bold text-slate-800 border-b border-slate-100 pb-4" data-t="navBook">The Book</a>
+                <a href="#excerpt" class="mobile-nav-link block text-2xl font-bold text-slate-800 border-b border-slate-100 pb-4" data-t="navExcerpt">Excerpt</a>
+                <a href="#author" class="mobile-nav-link block text-2xl font-bold text-slate-800 border-b border-slate-100 pb-4" data-t="navAuthor">The Author</a>
+                <button class="buy-btn w-full bg-orange-600 text-white py-4 rounded-2xl font-bold text-xl shadow-lg mt-4" data-t="navBuy">Buy Now</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative min-h-screen flex items-center pt-24 pb-12 overflow-hidden bg-gradient-to-br from-orange-600 via-red-600 to-orange-800">
+        <!-- Background Elements -->
+        <div class="absolute inset-0">
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[1000px] h-[1000px] bg-orange-400 opacity-20 rounded-full blur-[140px] animate-pulse"></div>
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] border border-white/10 rounded-full"></div>
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] border border-white/5 rounded-full"></div>
+        </div>
+        
+        <div class="container mx-auto px-6 relative z-10 flex flex-col md:flex-row items-center gap-12 lg:gap-24">
+            <div class="w-full md:w-1/2 text-center md:text-left">
+                <div class="inline-block px-4 py-1.5 bg-white/10 backdrop-blur-md rounded-full text-orange-100 font-bold tracking-widest uppercase text-sm mb-6 reveal active">
+                    <span data-t="authorLabel">Author</span> Ekemini Phenson Etukudo
+                </div>
+                <h1 class="text-5xl lg:text-8xl font-black text-white mb-6 leading-tight reveal active uppercase" style="transition-delay: 100ms;" data-t="heroTitle">
+                    A CALL TO <br/>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-100 to-white">ALIGNMENT</span>
+                </h1>
+                <p class="text-xl text-orange-50/90 mb-10 max-w-lg mx-auto md:mx-0 leading-relaxed reveal active" style="transition-delay: 200ms;" data-t="heroSub">
+                    Discover the path to your true purpose and join the collective journey toward enlightenment.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center md:justify-start reveal active" style="transition-delay: 300ms;">
+                    <button class="buy-btn bg-white text-orange-700 hover:bg-orange-50 px-10 py-5 rounded-2xl font-bold text-lg transition-all flex items-center justify-center gap-2 shadow-2xl hover:-translate-y-1 active:translate-y-0">
+                        <span data-t="btnGet">Get Your Copy</span> <i data-lucide="shopping-cart" size="22"></i>
+                    </button>
+                    <a href="#excerpt" class="border-2 border-white/30 text-white hover:bg-white/10 px-10 py-5 rounded-2xl font-bold text-lg transition-all backdrop-blur-sm flex items-center justify-center" data-t="btnRead">
+                        Read Excerpt
+                    </a>
+                </div>
+            </div>
+
+            <div class="w-full md:w-1/2 flex justify-center items-center reveal active" style="transition-delay: 400ms;">
+                <div class="relative group">
+                    <!-- Real Book Cover Image -->
+                    <img src="https://m.media-amazon.com/images/I/91Q6onc4BlL._SL1500_.jpg" 
+                         alt="A Call to Alignment Book Cover" 
+                         class="relative z-10 w-72 md:w-96 aspect-[3/4.2] object-cover rounded-lg shadow-[0_50px_100px_-20px_rgba(0,0,0,0.5)] border-4 border-white/10 transform -rotate-2 group-hover:rotate-0 transition-all duration-700 animate-float">
+                    
+                    <!-- Outer Glow -->
+                    <div class="absolute -inset-10 bg-orange-400 blur-[80px] opacity-30 rounded-full -z-10 group-hover:opacity-50 transition-opacity duration-700"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="absolute bottom-10 left-1/2 -translate-x-1/2 text-white/50 animate-bounce cursor-pointer md:block hidden">
+            <i data-lucide="chevron-down" size="32"></i>
+        </div>
+    </section>
+
+    <!-- Highlights -->
+    <section class="py-20 bg-white relative">
+        <div class="container mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-12 text-center">
+                <div class="group p-8 rounded-3xl hover:bg-orange-50 transition-all duration-300 border border-transparent hover:border-orange-100 reveal">
+                    <div class="bg-orange-100 w-16 h-16 rounded-2xl text-orange-600 mb-6 flex items-center justify-center mx-auto transform group-hover:rotate-12 transition-transform">
+                        <i data-lucide="book-open" size="32"></i>
+                    </div>
+                    <h3 class="text-2xl font-black mb-3 text-slate-800" data-t="high1Title">Deep Insights</h3>
+                    <p class="text-slate-500 leading-relaxed" data-t="high1Desc">Discover profound perspectives on life that will shift your paradigm and reveal hidden truths.</p>
+                </div>
+                <div class="group p-8 rounded-3xl hover:bg-orange-50 transition-all duration-300 border border-transparent hover:border-orange-100 reveal" style="transition-delay: 100ms;">
+                    <div class="bg-orange-100 w-16 h-16 rounded-2xl text-orange-600 mb-6 flex items-center justify-center mx-auto transform group-hover:rotate-12 transition-transform">
+                        <i data-lucide="user" size="32"></i>
+                    </div>
+                    <h3 class="text-2xl font-black mb-3 text-slate-800" data-t="high2Title">Personal Growth</h3>
+                    <p class="text-slate-500 leading-relaxed" data-t="high2Desc">Practical tools to take complete charge of your evolution and spiritual health.</p>
+                </div>
+                <div class="group p-8 rounded-3xl hover:bg-orange-50 transition-all duration-300 border border-transparent hover:border-orange-100 reveal" style="transition-delay: 200ms;">
+                    <div class="bg-orange-100 w-16 h-16 rounded-2xl text-orange-600 mb-6 flex items-center justify-center mx-auto transform group-hover:rotate-12 transition-transform">
+                        <i data-lucide="message-square" size="32"></i>
+                    </div>
+                    <h3 class="text-2xl font-black mb-3 text-slate-800" data-t="high3Title">Collective Unity</h3>
+                    <p class="text-slate-500 leading-relaxed" data-t="high3Desc">Understand the power of synchronization and how your alignment affects the world.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-24 bg-orange-50/50 relative overflow-hidden">
+        <div class="container mx-auto px-6 flex flex-col lg:flex-row gap-20 items-center">
+            <div class="w-full lg:w-1/2 reveal">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 bg-orange-200 text-orange-800 rounded-full text-sm font-bold mb-8 tracking-wide uppercase">
+                    <span class="w-2 h-2 bg-orange-600 rounded-full animate-ping"></span>
+                    <span data-t="coreLabel">The Core Philosophy</span>
+                </div>
+                <h2 class="text-4xl lg:text-5xl font-black text-slate-900 mb-8 leading-tight" data-t="aboutTitle">About the Book</h2>
+                <p class="text-xl text-slate-600 mb-8 leading-relaxed" data-t="aboutDesc">
+                    In a world often filled with noise and distraction, 'A Call to Alignment' serves as a beacon for those seeking clarity and direction. This profound work explores the intersection of individual purpose and collective harmony.
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="flex items-start gap-3 bg-white p-4 rounded-2xl shadow-sm border border-orange-100">
+                        <i data-lucide="check-circle-2" class="text-orange-600 mt-1 flex-shrink-0" size="20"></i>
+                        <span class="text-slate-700 font-bold text-sm leading-tight" data-t="feat1">Finding your internal compass</span>
+                    </div>
+                    <div class="flex items-start gap-3 bg-white p-4 rounded-2xl shadow-sm border border-orange-100">
+                        <i data-lucide="check-circle-2" class="text-orange-600 mt-1 flex-shrink-0" size="20"></i>
+                        <span class="text-slate-700 font-bold text-sm leading-tight" data-t="feat2">Collective synchronization</span>
+                    </div>
+                    <div class="flex items-start gap-3 bg-white p-4 rounded-2xl shadow-sm border border-orange-100">
+                        <i data-lucide="check-circle-2" class="text-orange-600 mt-1 flex-shrink-0" size="20"></i>
+                        <span class="text-slate-700 font-bold text-sm leading-tight" data-t="feat3">Overcoming modern noise</span>
+                    </div>
+                    <div class="flex items-start gap-3 bg-white p-4 rounded-2xl shadow-sm border border-orange-100">
+                        <i data-lucide="check-circle-2" class="text-orange-600 mt-1 flex-shrink-0" size="20"></i>
+                        <span class="text-slate-700 font-bold text-sm leading-tight" data-t="feat4">Practical daily alignment</span>
+                    </div>
+                </div>
+            </div>
+            <div class="w-full lg:w-1/2 relative reveal" style="transition-delay: 200ms;">
+                <div class="aspect-square bg-orange-200 rounded-3xl rotate-6 absolute inset-0"></div>
+                <div class="aspect-square bg-white rounded-3xl shadow-2xl relative z-10 flex flex-col items-center justify-center p-12 text-center border-4 border-orange-50 overflow-hidden">
+                    <div class="absolute top-4 left-8 text-8xl font-serif text-orange-100 select-none">"</div>
+                    <p class="text-2xl lg:text-3xl font-serif italic text-slate-800 mb-8 relative z-10" data-t="quote">
+                        "Alignment is not about reaching a final destination, but about the constant, rhythmic correction of our path toward the light."
+                    </p>
+                    <div class="h-1 w-20 bg-orange-600 mb-4"></div>
+                    <p class="font-black text-slate-400 tracking-widest uppercase text-sm" data-t="chapter">Chapter 3: The Path</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Excerpt Section (New) -->
+    <section id="excerpt" class="py-24 bg-white relative overflow-hidden">
+        <div class="container mx-auto px-6 max-w-4xl">
+            <div class="text-center mb-16 reveal">
+                <h2 class="text-4xl lg:text-6xl font-black text-slate-900 mb-4" data-t="excerptTitle">A Glimpse Inside</h2>
+                <div class="h-1.5 w-24 bg-orange-600 mx-auto rounded-full"></div>
+            </div>
+            
+            <div class="bg-orange-50 rounded-[3rem] p-10 md:p-20 shadow-xl border border-orange-100 relative reveal">
+                <div class="absolute -top-10 -right-10 w-40 h-40 bg-orange-200/50 rounded-full blur-3xl -z-10"></div>
+                <div class="absolute -bottom-10 -left-10 w-40 h-40 bg-red-200/50 rounded-full blur-3xl -z-10"></div>
+                
+                <div class="prose prose-lg max-w-none">
+                    <p class="font-serif text-2xl md:text-3xl leading-relaxed text-slate-800 italic first-letter:text-7xl first-letter:font-black first-letter:text-orange-600 first-letter:mr-3 first-letter:float-left" data-t="excerptContent">
+                        "The soul is not a static destination, but a vibrating frequency. To align is to tune your instrument until the dissonance of the world falls away, leaving only the pure, resonant note of your existence. This is where power resides—not in force, but in the effortless flow of being who you were meant to be..."
+                    </p>
+                    <p class="mt-12 text-slate-500 font-medium text-lg leading-relaxed" data-t="excerptContent2">
+                        Alignment is the bridge between the chaos of survival and the grace of purpose. In these pages, we dismantle the barriers built by societal expectations and reconstruct the authentic self.
+                    </p>
+                </div>
+
+                <div class="mt-16 flex justify-center">
+                    <button class="buy-btn bg-slate-900 text-white px-10 py-4 rounded-2xl font-bold hover:bg-orange-600 transition-all shadow-lg flex items-center gap-3">
+                        <span data-t="continueBtn">Continue Reading</span> <i data-lucide="arrow-right-circle" size="20"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Author Section -->
+    <section id="author" class="py-32 bg-orange-50/30">
+        <div class="container mx-auto px-6">
+            <div class="max-w-5xl mx-auto bg-white rounded-[3rem] p-8 md:p-16 flex flex-col md:flex-row items-center gap-16 shadow-2xl border border-slate-100 reveal">
+                <div class="relative group">
+                    <!-- Real Author Image in refined Circular Box -->
+                    <div class="w-56 h-56 md:w-72 md:h-72 rounded-full p-2 bg-gradient-to-tr from-orange-500 to-red-500 shadow-2xl relative z-10 transition-transform group-hover:scale-105 duration-500">
+                        <img src="https://m.media-amazon.com/images/S/amzn-author-media-prod/2n9sfb2e728dna24dft5flkehq._SY600_._SL200_._PQ50_._FMwebp_.jpg" 
+                             alt="Ekemini Phenson Etukudo" 
+                             class="w-full h-full rounded-full object-cover border-4 border-white">
+                    </div>
+                    <div class="absolute -bottom-4 -right-4 w-24 h-24 bg-orange-100 rounded-3xl -z-0 rotate-12 transition-transform group-hover:rotate-45 duration-700"></div>
+                </div>
+                <div class="flex-1">
+                    <div class="inline-block px-4 py-1 bg-orange-100 text-orange-700 rounded-full text-xs font-bold mb-4 tracking-widest uppercase" data-t="authBadge">
+                        The Visionary
+                    </div>
+                    <h2 class="text-4xl lg:text-5xl font-black text-slate-900 mb-6">Ekemini Phenson Etukudo</h2>
+                    <p class="text-xl text-slate-600 leading-relaxed mb-8 font-medium" data-t="authBio">
+                        Ekemini Phenson Etukudo is a visionary thinker and author dedicated to exploring human potential and spiritual growth. With a unique perspective on community and individual destiny, Etukudo's work has inspired thousands.
+                    </p>
+                    <div class="flex flex-wrap gap-6">
+                        <button class="text-orange-600 font-bold flex items-center gap-2 hover:translate-x-2 transition-transform group">
+                            <span data-t="authWeb">Author's Website</span> <i data-lucide="arrow-right" size="20"></i>
+                        </button>
+                        <button class="text-orange-600 font-bold flex items-center gap-2 hover:translate-x-2 transition-transform group">
+                            <span data-t="authFollow">Follow the Journey</span> <i data-lucide="arrow-right" size="20"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="py-32 bg-slate-950 text-white text-center relative overflow-hidden">
+        <div class="absolute inset-0 opacity-20" id="particle-container"></div>
+        
+        <div class="container mx-auto px-6 relative z-10 reveal">
+            <h2 class="text-5xl md:text-7xl font-black mb-8 leading-tight" data-t="ctaTitle">Ready to join <br class="hidden md:block"/> the alignment?</h2>
+            <p class="text-2xl text-slate-400 mb-12 max-w-2xl mx-auto font-medium" data-t="ctaSub">
+                Thousands have already started their journey. Don't let your path remain obscured.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-6 justify-center items-center">
+                <button class="buy-btn bg-orange-600 hover:bg-orange-700 text-white px-14 py-6 rounded-3xl font-black text-2xl transition-all transform hover:scale-105 shadow-[0_20px_50px_rgba(234,88,12,0.4)] flex items-center gap-4">
+                    <span data-t="ctaBuy">Buy the Book</span> <i data-lucide="shopping-cart" size="28"></i>
+                </button>
+                <div class="flex flex-col items-center sm:items-start gap-1">
+                    <div class="flex gap-1">
+                        <i data-lucide="star" class="fill-orange-500 text-orange-500" size="24"></i>
+                        <i data-lucide="star" class="fill-orange-500 text-orange-500" size="24"></i>
+                        <i data-lucide="star" class="fill-orange-500 text-orange-500" size="24"></i>
+                        <i data-lucide="star" class="fill-orange-500 text-orange-500" size="24"></i>
+                        <i data-lucide="star" class="fill-orange-500 text-orange-500" size="24"></i>
+                    </div>
+                    <span class="font-bold text-slate-300" data-t="rating">4.9/5 Average Rating</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-16 bg-black text-slate-500 text-center">
+        <div class="container mx-auto px-6">
+            <div class="text-3xl font-black text-white mb-8 tracking-tighter uppercase">
+                <span data-t="footerCall">A CALL TO</span> <span class="text-orange-600" data-t="logoText">ALIGNMENT</span>
+            </div>
+            <p class="mb-8 max-w-md mx-auto" data-t="footerDesc">Providing a roadmap for collective harmony and individual purpose in the modern age.</p>
+            <div class="flex justify-center gap-10 text-xs uppercase tracking-[0.2em] font-black mb-12">
+                <a href="#" class="hover:text-white transition-colors" data-t="footPriv">Privacy Policy</a>
+                <a href="#" class="hover:text-white transition-colors" data-t="footTerms">Terms of Service</a>
+                <a href="#" class="hover:text-white transition-colors" data-t="footContact">Contact Press</a>
+            </div>
+            <div class="w-20 h-1 bg-slate-800 mx-auto mb-8"></div>
+            <p class="text-sm">© 2024 Ekemini Phenson Etukudo. <span data-t="footDesign">Designed for Enlightenment.</span></p>
+        </div>
+    </footer>
+
+    <script>
+        // Translations Object
+        const translations = {
+            en: {
+                modalTitle: "Choose Your Copy",
+                modalSub: "Select the format that best fits your journey.",
+                pdfTitle: "PDF Digital Copy",
+                pdfDesc: "Instant download, read anywhere",
+                hardTitle: "Hardcopy Book",
+                hardDesc: "Beautifully printed, worldwide shipping",
+                secureTxt: "Secure Checkout Powered by Stripe",
+                logoText: "ALIGNMENT",
+                navBook: "The Book",
+                navExcerpt: "Excerpt",
+                navAuthor: "The Author",
+                navBuy: "Buy Now",
+                authorLabel: "Author",
+                heroTitle: "A CALL TO <br/> <span class='text-transparent bg-clip-text bg-gradient-to-r from-orange-100 to-white'>ALIGNMENT</span>",
+                heroSub: "Discover the path to your true purpose and join the collective journey toward enlightenment.",
+                btnGet: "Get Your Copy",
+                btnRead: "Read Excerpt",
+                high1Title: "Deep Insights",
+                high1Desc: "Discover profound perspectives on life that will shift your paradigm and reveal hidden truths.",
+                high2Title: "Personal Growth",
+                high2Desc: "Practical tools to take complete charge of your evolution and spiritual health.",
+                high3Title: "Collective Unity",
+                high3Desc: "Understand the power of synchronization and how your alignment affects the world.",
+                coreLabel: "The Core Philosophy",
+                aboutTitle: "About the Book",
+                aboutDesc: "In a world often filled with noise and distraction, 'A Call to Alignment' serves as a beacon for those seeking clarity and direction. This profound work explores the intersection of individual purpose and collective harmony.",
+                feat1: "Finding your internal compass",
+                feat2: "Collective synchronization",
+                feat3: "Overcoming modern noise",
+                feat4: "Practical daily alignment",
+                quote: "\"Alignment is not about reaching a final destination, but about the constant, rhythmic correction of our path toward the light.\"",
+                chapter: "Chapter 3: The Path",
+                excerptTitle: "A Glimpse Inside",
+                excerptContent: "\"The soul is not a static destination, but a vibrating frequency. To align is to tune your instrument until the dissonance of the world falls away, leaving only the pure, resonant note of your existence. This is where power resides—not in force, but in the effortless flow of being who you were meant to be...\"",
+                excerptContent2: "Alignment is the bridge between the chaos of survival and the grace of purpose. In these pages, we dismantle the barriers built by societal expectations and reconstruct the authentic self.",
+                continueBtn: "Continue Reading",
+                authBadge: "The Visionary",
+                authBio: "Ekemini Phenson Etukudo is a visionary thinker and author dedicated to exploring human potential and spiritual growth. With a unique perspective on community and individual destiny, Etukudo's work has inspired thousands.",
+                authWeb: "Author's Website",
+                authFollow: "Follow the Journey",
+                ctaTitle: "Ready to join <br class='hidden md:block'/> the alignment?",
+                ctaSub: "Thousands have already started their journey. Don't let your path remain obscured.",
+                ctaBuy: "Buy the Book",
+                rating: "4.9/5 Average Rating",
+                footerCall: "A CALL TO",
+                footerDesc: "Providing a roadmap for collective harmony and individual purpose in the modern age.",
+                footPriv: "Privacy Policy",
+                footTerms: "Terms of Service",
+                footContact: "Contact Press",
+                footDesign: "Designed for Enlightenment."
+            },
+            fr: {
+                modalTitle: "Choisissez votre exemplaire",
+                modalSub: "Sélectionnez le format qui convient le mieux à votre parcours.",
+                pdfTitle: "Copie numérique PDF",
+                pdfDesc: "Téléchargement immédiat, lisez partout",
+                hardTitle: "Livre broché",
+                hardDesc: "Magnifiquement imprimé, expédition mondiale",
+                secureTxt: "Paiement sécurisé par Stripe",
+                logoText: "ALIGNEMENT",
+                navBook: "Le livre",
+                navExcerpt: "Extrait",
+                navAuthor: "L'auteur",
+                navBuy: "Acheter",
+                authorLabel: "Auteur",
+                heroTitle: "UN APPEL À <br/> <span class='text-transparent bg-clip-text bg-gradient-to-r from-orange-100 to-white'>L'ALIGNEMENT</span>",
+                heroSub: "Découvrez le chemin vers votre véritable but et rejoignez le voyage collectif vers l'illumination.",
+                btnGet: "Obtenir votre copie",
+                btnRead: "Lire un extrait",
+                high1Title: "Perspectives profondes",
+                high1Desc: "Découvrez des perspectives profondes sur la vie qui changeront votre paradigme et révéleront des vérités cachées.",
+                high2Title: "Croissance personnelle",
+                high2Desc: "Des outils pratiques pour prendre totalement en charge votre évolution et votre santé spirituelle.",
+                high3Title: "Unité collective",
+                high3Desc: "Comprenez le pouvoir de la synchronisation et comment votre alignement affecte le monde.",
+                coreLabel: "La philosophie centrale",
+                aboutTitle: "À propos du livre",
+                aboutDesc: "Dans un monde souvent rempli de bruit et de distraction, 'Un Appel à l'Alignement' sert de phare pour ceux qui cherchent clarté et direction. Cette œuvre profonde explore l'intersection entre le but individuel et l'harmonie collective.",
+                feat1: "Trouver votre boussole interne",
+                feat2: "Synchronisation collective",
+                feat3: "Surmonter le bruit moderne",
+                feat4: "Alignement quotidien pratique",
+                quote: "\"L'alignement ne consiste pas à atteindre une destination finale, mais à la correction constante et rythmique de notre chemin vers la lumière.\"",
+                chapter: "Chapitre 3 : Le Chemin",
+                excerptTitle: "Un aperçu de l'intérieur",
+                excerptContent: "\"L'âme n'est pas une destination statique, mais une fréquence vibrante. S'aligner, c'est accorder son instrument jusqu'à ce que la dissonance du monde disparaisse, ne laissant que la note pure et résonnante de votre existence. C'est là que réside le pouvoir...\"",
+                excerptContent2: "L'alignement est le pont entre le chaos de la survie et la grâce du but. Dans ces pages, nous démantelons les barrières construites par les attentes sociétales et reconstruisons le soi authentique.",
+                continueBtn: "Continuer la lecture",
+                authBadge: "Le Visionnaire",
+                authBio: "Ekemini Phenson Etukudo est un penseur visionnaire et auteur dédié à l'exploration du potentiel humain et de la croissance spirituelle. Avec une perspective unique sur la communauté et le destin individuel, le travail d'Etukudo a inspiré des milliers de personnes.",
+                authWeb: "Site de l'auteur",
+                authFollow: "Suivre le voyage",
+                ctaTitle: "Prêt à rejoindre <br class='hidden md:block'/> l'alignement ?",
+                ctaSub: "Des milliers de personnes ont déjà commencé leur voyage. Ne laissez pas votre chemin rester obscurci.",
+                ctaBuy: "Acheter le livre",
+                rating: "Note moyenne 4.9/5",
+                footerCall: "UN APPEL À",
+                footerDesc: "Fournir une feuille de route pour l'harmonie collective et le but individuel à l'ère moderne.",
+                footPriv: "Confidentialité",
+                footTerms: "Conditions",
+                footContact: "Contact Presse",
+                footDesign: "Conçu pour l'illumination."
+            }
+        };
+
+        let currentLang = 'en';
+
+        const updateLanguage = (lang) => {
+            currentLang = lang;
+            const t = translations[lang];
+            
+            document.querySelectorAll('[data-t]').forEach(el => {
+                const key = el.getAttribute('data-t');
+                if (t[key]) {
+                    el.innerHTML = t[key];
+                }
+            });
+
+            // Update switcher text
+            const nextLang = lang === 'en' ? 'FR' : 'EN';
+            document.getElementById('lang-switch').innerText = nextLang;
+            document.getElementById('lang-switch-mobile').innerText = nextLang;
+            
+            // Set html lang attribute
+            document.documentElement.lang = lang;
+        };
+
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // Modal Elements
+        const purchaseModal = document.getElementById('purchase-modal');
+        const closeModalBtn = document.getElementById('close-modal');
+        const modalBackdrop = document.getElementById('modal-backdrop');
+        const buyButtons = document.querySelectorAll('.buy-btn');
+
+        const openPurchaseModal = () => {
+            purchaseModal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        };
+
+        const closePurchaseModal = () => {
+            purchaseModal.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        };
+
+        buyButtons.forEach(btn => btn.addEventListener('click', openPurchaseModal));
+        closeModalBtn.addEventListener('click', closePurchaseModal);
+        modalBackdrop.addEventListener('click', closePurchaseModal);
+
+        // Language Switching Listeners
+        document.getElementById('lang-switch').addEventListener('click', () => {
+            updateLanguage(currentLang === 'en' ? 'fr' : 'en');
+        });
+        document.getElementById('lang-switch-mobile').addEventListener('click', () => {
+            updateLanguage(currentLang === 'en' ? 'fr' : 'en');
+        });
+
+        // Scroll Logic
+        const navbar = document.getElementById('navbar');
+        const navLogoText = document.getElementById('nav-logo-text');
+        const navLinks = document.querySelectorAll('.nav-link');
+        const menuToggle = document.getElementById('menu-toggle');
+        const langSwitch = document.getElementById('lang-switch');
+
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('bg-white', 'shadow-lg', 'py-2');
+                navbar.classList.remove('bg-transparent', 'py-5');
+                navLogoText.classList.add('text-slate-900');
+                navLogoText.classList.remove('text-white');
+                menuToggle.classList.add('text-slate-900');
+                menuToggle.classList.remove('text-white');
+                langSwitch.classList.add('text-slate-900', 'border-slate-200');
+                langSwitch.classList.remove('text-white', 'border-orange-500/30');
+                navLinks.forEach(link => {
+                    link.classList.add('text-slate-600');
+                    link.classList.remove('text-white/90');
+                });
+            } else {
+                navbar.classList.remove('bg-white', 'shadow-lg', 'py-2');
+                navbar.classList.add('bg-transparent', 'py-5');
+                navLogoText.classList.remove('text-slate-900');
+                navLogoText.classList.add('text-white');
+                menuToggle.classList.remove('text-slate-900');
+                menuToggle.classList.add('text-white');
+                langSwitch.classList.remove('text-slate-900', 'border-slate-200');
+                langSwitch.classList.add('text-white', 'border-orange-500/30');
+                navLinks.forEach(link => {
+                    link.classList.remove('text-slate-600');
+                    link.classList.add('text-white/90');
+                });
+            }
+
+            // Scroll Reveal
+            const reveals = document.querySelectorAll('.reveal');
+            reveals.forEach(reveal => {
+                const windowHeight = window.innerHeight;
+                const revealTop = reveal.getBoundingClientRect().top;
+                const revealPoint = 150;
+                if (revealTop < windowHeight - revealPoint) {
+                    reveal.classList.add('active');
+                }
+            });
+        });
+
+        // Mobile Menu Logic
+        const mobileMenu = document.getElementById('mobile-menu');
+        const menuClose = document.getElementById('menu-close');
+        const mobileLinks = document.querySelectorAll('.mobile-nav-link');
+
+        menuToggle.addEventListener('click', () => {
+            mobileMenu.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        });
+
+        const closeMenu = () => {
+            mobileMenu.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        };
+
+        menuClose.addEventListener('click', closeMenu);
+        mobileLinks.forEach(link => link.addEventListener('click', closeMenu));
+
+        // Background Particles
+        const particleContainer = document.getElementById('particle-container');
+        if (particleContainer) {
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'absolute bg-white rounded-full blur-xl';
+                particle.style.width = Math.random() * 100 + 'px';
+                particle.style.height = particle.style.width;
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.opacity = Math.random() * 0.3;
+                particleContainer.appendChild(particle);
+            }
+        }
+    </script>
+</body>
+</html>
